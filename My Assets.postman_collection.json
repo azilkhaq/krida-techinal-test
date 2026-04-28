@@ -1,0 +1,2072 @@
+{
+  "info": {
+    "_postman_id": "f1d9280a-0a41-4590-a6ab-9346738512db",
+    "name": "My Assets",
+    "description": "Dokumentasi API untuk aplikasi My Assets.\n\nFullstack Technical Test - Krida Technology\n\n## Tech Stack\n\n- Backend: Go + Gin + GORM + PostgreSQL\n    \n- Frontend: Vue 3 + Tailwind CSS\n    \n- File Storage: MinIO (S3-compatible)\n    \n- Queue: Redis\n    \n- Containerization: Docker\n    \n\n## Authentication\n\nSemua endpoint (kecuali Login & Register) memerlukan JWT token.  \nSetelah login, token otomatis tersimpan di collection variable `token`.\n\n## Default Admin\n\n- Email: [admin@admin.com](https://mailto:admin@admin.com)\n    \n- Password: password123",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30706862"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "    pm.test('Register successful', function () {",
+                  "        pm.expect(jsonData).to.have.property('token');",
+                  "        pm.expect(jsonData).to.have.property('user');",
+                  "        pm.expect(jsonData.user).to.have.property('id');",
+                  "        pm.expect(jsonData.user).to.have.property('email');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Admin User\",\n    \"email\": \"admin@example.com\",\n    \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registrasi user baru.\n\n**Validasi:**\n- `name`: wajib, minimal 3 karakter\n- `email`: wajib, format email valid\n- `password`: wajib, minimal 6 karakter"
+          },
+          "response": [
+            {
+              "name": "201 - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Admin User\",\n    \"email\": \"admin@example.com\",\n    \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin User\",\n        \"email\": \"admin@example.com\",\n        \"role\": \"admin\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    }\n}"
+            },
+            {
+              "name": "400 - Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"\",\n    \"email\": \"invalid\",\n    \"password\": \"123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"Key: 'RegisterRequest.Name' Error:Field validation for 'Name' failed on the 'min' tag\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "    pm.test('Login successful - token saved', function () {",
+                  "        pm.expect(jsonData).to.have.property('token');",
+                  "        pm.expect(jsonData).to.have.property('user');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@admin.com\",\n    \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login administrator.\n\n**Default Admin:**\n- Email: admin@admin.com\n- Password: password123\n\n**Validasi:**\n- `email`: wajib, format email valid\n- `password`: wajib, minimal 6 karakter\n\n**Note:** Token JWT otomatis tersimpan di collection variable setelah login berhasil."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@admin.com\",\n    \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin\",\n        \"email\": \"admin@admin.com\",\n        \"role\": \"admin\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    }\n}"
+            },
+            {
+              "name": "401 - Invalid Credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"admin@admin.com\",\n    \"password\": \"wrongpassword\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"invalid credentials\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "profile"
+              ]
+            },
+            "description": "Mendapatkan profil user yang sedang login.\n\nMemerlukan JWT token di header Authorization."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/auth/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Admin\",\n    \"email\": \"admin@admin.com\",\n    \"role\": \"admin\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "401 - Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/auth/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"authorization header required\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Endpoint autentikasi: Register, Login, dan Get Profile."
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories?page=1&limit=10&search=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Nomor halaman (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah data per halaman (default: 10)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian berdasarkan nama"
+                }
+              ]
+            },
+            "description": "Mendapatkan semua kategori dengan pagination dan pencarian."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/categories?page=1&limit=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"name\": \"Elektronik\",\n            \"description\": \"Perangkat elektronik kantor\",\n            \"created_at\": \"2024-01-01T00:00:00Z\",\n            \"updated_at\": \"2024-01-01T00:00:00Z\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"Furnitur\",\n            \"description\": \"Perabotan kantor\",\n            \"created_at\": \"2024-01-01T00:00:00Z\",\n            \"updated_at\": \"2024-01-01T00:00:00Z\"\n        }\n    ],\n    \"total\": 2,\n    \"page\": 1,\n    \"limit\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Category by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "1"
+              ]
+            },
+            "description": "Mendapatkan detail kategori berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/categories/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Elektronik\",\n    \"description\": \"Perangkat elektronik kantor\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "404 - Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/categories/999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"category not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Elektronik\",\n    \"description\": \"Perangkat elektronik kantor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "description": "Membuat kategori baru.\n\n**Validasi:**\n- `name`: wajib, minimal 2 karakter\n- `description`: opsional"
+          },
+          "response": [
+            {
+              "name": "201 - Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Elektronik\",\n    \"description\": \"Perangkat elektronik kantor\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Elektronik\",\n    \"description\": \"Perangkat elektronik kantor\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Elektronik Updated\",\n    \"description\": \"Perangkat elektronik kantor (updated)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/categories/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "1"
+              ]
+            },
+            "description": "Mengupdate kategori berdasarkan ID.\n\n**Validasi:**\n- `name`: wajib, minimal 2 karakter\n- `description`: opsional"
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Elektronik Updated\",\n    \"description\": \"Perangkat elektronik kantor (updated)\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/categories/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Elektronik Updated\",\n    \"description\": \"Perangkat elektronik kantor (updated)\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-02T00:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "1"
+              ]
+            },
+            "description": "Menghapus kategori berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/categories/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"category deleted\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "CRUD endpoint untuk manajemen kategori aset."
+    },
+    {
+      "name": "Locations",
+      "item": [
+        {
+          "name": "Get All Locations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/locations?page=1&limit=10&search=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Nomor halaman (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah data per halaman (default: 10)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian berdasarkan nama"
+                }
+              ]
+            },
+            "description": "Mendapatkan semua lokasi dengan pagination dan pencarian."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/locations?page=1&limit=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "locations"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"name\": \"Gedung A - Lantai 1\",\n            \"address\": \"Jl. Sudirman No. 1, Jakarta\",\n            \"created_at\": \"2024-01-01T00:00:00Z\",\n            \"updated_at\": \"2024-01-01T00:00:00Z\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"Gudang Utama\",\n            \"address\": \"Jl. Industri No. 5, Tangerang\",\n            \"created_at\": \"2024-01-01T00:00:00Z\",\n            \"updated_at\": \"2024-01-01T00:00:00Z\"\n        }\n    ],\n    \"total\": 2,\n    \"page\": 1,\n    \"limit\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Location by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/locations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "1"
+              ]
+            },
+            "description": "Mendapatkan detail lokasi berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/locations/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "locations",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Gedung A - Lantai 1\",\n    \"address\": \"Jl. Sudirman No. 1, Jakarta\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "404 - Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/locations/999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "locations",
+                    "999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"location not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Gedung A - Lantai 1\",\n    \"address\": \"Jl. Sudirman No. 1, Jakarta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/locations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations"
+              ]
+            },
+            "description": "Membuat lokasi baru.\n\n**Validasi:**\n- `name`: wajib, minimal 2 karakter\n- `address`: opsional"
+          },
+          "response": [
+            {
+              "name": "201 - Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Gedung A - Lantai 1\",\n    \"address\": \"Jl. Sudirman No. 1, Jakarta\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/locations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "locations"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Gedung A - Lantai 1\",\n    \"address\": \"Jl. Sudirman No. 1, Jakarta\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Location",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Gedung A - Lantai 2\",\n    \"address\": \"Jl. Sudirman No. 1, Jakarta Pusat\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/locations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "1"
+              ]
+            },
+            "description": "Mengupdate lokasi berdasarkan ID.\n\n**Validasi:**\n- `name`: wajib, minimal 2 karakter\n- `address`: opsional"
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Gedung A - Lantai 2\",\n    \"address\": \"Jl. Sudirman No. 1, Jakarta Pusat\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/locations/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "locations",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Gedung A - Lantai 2\",\n    \"address\": \"Jl. Sudirman No. 1, Jakarta Pusat\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-02T00:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Location",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/locations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "1"
+              ]
+            },
+            "description": "Menghapus lokasi berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/locations/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "locations",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"location deleted\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "CRUD endpoint untuk manajemen lokasi penyimpanan aset."
+    },
+    {
+      "name": "Assets",
+      "item": [
+        {
+          "name": "Get All Assets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/assets?page=1&limit=10&search=&category_id=&location_id=&status=&condition=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Nomor halaman (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah data per halaman (default: 10)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Pencarian berdasarkan nama/kode aset"
+                },
+                {
+                  "key": "category_id",
+                  "value": "",
+                  "description": "Filter berdasarkan ID kategori"
+                },
+                {
+                  "key": "location_id",
+                  "value": "",
+                  "description": "Filter berdasarkan ID lokasi"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter status: available | in_use | maintenance | disposed"
+                },
+                {
+                  "key": "condition",
+                  "value": "",
+                  "description": "Filter kondisi: good | fair | poor"
+                }
+              ]
+            },
+            "description": "Mendapatkan semua aset dengan pagination, pencarian, dan filter.\n\n**Filter yang tersedia:**\n- `search`: pencarian nama/kode\n- `category_id`: filter kategori\n- `location_id`: filter lokasi\n- `status`: available, in_use, maintenance, disposed\n- `condition`: good, fair, poor"
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/assets?page=1&limit=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"name\": \"Laptop Dell XPS 15\",\n            \"code\": \"AST-001\",\n            \"category_id\": 1,\n            \"category\": {\n                \"id\": 1,\n                \"name\": \"Elektronik\",\n                \"description\": \"Perangkat elektronik kantor\",\n                \"created_at\": \"2024-01-01T00:00:00Z\",\n                \"updated_at\": \"2024-01-01T00:00:00Z\"\n            },\n            \"location_id\": 1,\n            \"location\": {\n                \"id\": 1,\n                \"name\": \"Gedung A - Lantai 1\",\n                \"address\": \"Jl. Sudirman No. 1\",\n                \"created_at\": \"2024-01-01T00:00:00Z\",\n                \"updated_at\": \"2024-01-01T00:00:00Z\"\n            },\n            \"status\": \"available\",\n            \"condition\": \"good\",\n            \"purchase_date\": \"2024-01-15\",\n            \"purchase_cost\": 25000000,\n            \"description\": \"Laptop untuk tim engineering\",\n            \"image_url\": \"\",\n            \"document_url\": \"\",\n            \"created_at\": \"2024-01-01T00:00:00Z\",\n            \"updated_at\": \"2024-01-01T00:00:00Z\"\n        }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Asset by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/assets/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets",
+                "1"
+              ]
+            },
+            "description": "Mendapatkan detail aset berdasarkan ID, termasuk relasi kategori dan lokasi."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/assets/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Laptop Dell XPS 15\",\n    \"code\": \"AST-001\",\n    \"category_id\": 1,\n    \"category\": {\n        \"id\": 1,\n        \"name\": \"Elektronik\",\n        \"description\": \"Perangkat elektronik kantor\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    },\n    \"location_id\": 1,\n    \"location\": {\n        \"id\": 1,\n        \"name\": \"Gedung A - Lantai 1\",\n        \"address\": \"Jl. Sudirman No. 1\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    },\n    \"status\": \"available\",\n    \"condition\": \"good\",\n    \"purchase_date\": \"2024-01-15\",\n    \"purchase_cost\": 25000000,\n    \"description\": \"Laptop untuk tim engineering\",\n    \"image_url\": \"\",\n    \"document_url\": \"\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "404 - Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/assets/999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"asset not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Laptop Dell XPS 15\",\n    \"code\": \"AST-001\",\n    \"category_id\": 1,\n    \"location_id\": 1,\n    \"status\": \"available\",\n    \"condition\": \"good\",\n    \"purchase_date\": \"2024-01-15\",\n    \"purchase_cost\": 25000000,\n    \"description\": \"Laptop untuk tim engineering\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/assets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets"
+              ]
+            },
+            "description": "Membuat aset baru.\n\n**Validasi:**\n- `name`: wajib, minimal 3 karakter\n- `code`: wajib, harus unik\n- `category_id`: wajib\n- `location_id`: wajib\n- `status`: wajib, salah satu dari: available, in_use, maintenance, disposed\n- `condition`: wajib, salah satu dari: good, fair, poor\n- `purchase_date`: opsional (format: YYYY-MM-DD)\n- `purchase_cost`: opsional\n- `description`: opsional"
+          },
+          "response": [
+            {
+              "name": "201 - Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Laptop Dell XPS 15\",\n    \"code\": \"AST-001\",\n    \"category_id\": 1,\n    \"location_id\": 1,\n    \"status\": \"available\",\n    \"condition\": \"good\",\n    \"purchase_date\": \"2024-01-15\",\n    \"purchase_cost\": 25000000,\n    \"description\": \"Laptop untuk tim engineering\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/assets",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Laptop Dell XPS 15\",\n    \"code\": \"AST-001\",\n    \"category_id\": 1,\n    \"category\": {\n        \"id\": 0,\n        \"name\": \"\",\n        \"description\": \"\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n    },\n    \"location_id\": 1,\n    \"location\": {\n        \"id\": 0,\n        \"name\": \"\",\n        \"address\": \"\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n    },\n    \"status\": \"available\",\n    \"condition\": \"good\",\n    \"purchase_date\": \"2024-01-15\",\n    \"purchase_cost\": 25000000,\n    \"description\": \"Laptop untuk tim engineering\",\n    \"image_url\": \"\",\n    \"document_url\": \"\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "400 - Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"AB\",\n    \"code\": \"\",\n    \"status\": \"invalid_status\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/assets",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"Key: 'AssetRequest.Name' Error:Field validation for 'Name' failed on the 'min' tag\\nKey: 'AssetRequest.Code' Error:Field validation for 'Code' failed on the 'required' tag\\nKey: 'AssetRequest.Status' Error:Field validation for 'Status' failed on the 'oneof' tag\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Asset",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Laptop Dell XPS 15 (Updated)\",\n    \"code\": \"AST-001\",\n    \"category_id\": 1,\n    \"location_id\": 1,\n    \"status\": \"in_use\",\n    \"condition\": \"good\",\n    \"purchase_date\": \"2024-01-15\",\n    \"purchase_cost\": 25000000,\n    \"description\": \"Laptop untuk tim engineering - sudah dipakai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/assets/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets",
+                "1"
+              ]
+            },
+            "description": "Mengupdate aset berdasarkan ID.\n\nSemua field validasi sama dengan Create Asset."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Laptop Dell XPS 15 (Updated)\",\n    \"code\": \"AST-001\",\n    \"category_id\": 1,\n    \"location_id\": 1,\n    \"status\": \"in_use\",\n    \"condition\": \"good\",\n    \"purchase_date\": \"2024-01-15\",\n    \"purchase_cost\": 25000000,\n    \"description\": \"Laptop untuk tim engineering - sudah dipakai\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/assets/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"name\": \"Laptop Dell XPS 15 (Updated)\",\n    \"code\": \"AST-001\",\n    \"category_id\": 1,\n    \"category\": {\n        \"id\": 1,\n        \"name\": \"Elektronik\",\n        \"description\": \"Perangkat elektronik kantor\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    },\n    \"location_id\": 1,\n    \"location\": {\n        \"id\": 1,\n        \"name\": \"Gedung A - Lantai 1\",\n        \"address\": \"Jl. Sudirman No. 1\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    },\n    \"status\": \"in_use\",\n    \"condition\": \"good\",\n    \"purchase_date\": \"2024-01-15\",\n    \"purchase_cost\": 25000000,\n    \"description\": \"Laptop untuk tim engineering - sudah dipakai\",\n    \"image_url\": \"\",\n    \"document_url\": \"\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-02T00:00:00Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Asset",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/assets/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets",
+                "1"
+              ]
+            },
+            "description": "Menghapus aset berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/assets/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"asset deleted\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Asset Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/assets/stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets",
+                "stats"
+              ]
+            },
+            "description": "Mendapatkan statistik aset untuk dashboard.\n\nMengembalikan:\n- Total jumlah aset\n- Total nilai aset\n- Distribusi berdasarkan status\n- Distribusi berdasarkan kondisi\n- Jumlah aset per kategori"
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/assets/stats",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "stats"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"total_assets\": 15,\n    \"total_value\": 250000000,\n    \"by_status\": {\n        \"available\": 8,\n        \"in_use\": 5,\n        \"maintenance\": 1,\n        \"disposed\": 1\n    },\n    \"by_condition\": {\n        \"good\": 10,\n        \"fair\": 3,\n        \"poor\": 2\n    },\n    \"by_category\": [\n        {\n            \"category_name\": \"Elektronik\",\n            \"count\": 8\n        },\n        {\n            \"category_name\": \"Furnitur\",\n            \"count\": 5\n        },\n        {\n            \"category_name\": \"Kendaraan\",\n            \"count\": 2\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Upload File (Image/Document)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "File yang akan diupload (max 10MB)",
+                  "value": ""
+                },
+                {
+                  "key": "type",
+                  "value": "image",
+                  "type": "text",
+                  "description": "Tipe upload: 'image' atau 'document'"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/assets/1/upload",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets",
+                "1",
+                "upload"
+              ]
+            },
+            "description": "Upload file (gambar atau dokumen) untuk aset.\n\nFile diproses secara asynchronous melalui Redis Queue Worker dan disimpan ke MinIO (S3-compatible storage).\n\n**Parameter (form-data):**\n- `file`: file yang diupload (wajib, max 10MB)\n- `type`: tipe file - `image` atau `document` (default: image)\n\n**Format file yang diizinkan:**\n- Image: jpg, jpeg, png, gif, webp\n- Document: pdf, doc, docx, xls, xlsx"
+          },
+          "response": [
+            {
+              "name": "202 - Accepted (Queued)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": [
+                        "laptop.png"
+                      ]
+                    },
+                    {
+                      "key": "type",
+                      "value": "image",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/assets/1/upload",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "1",
+                    "upload"
+                  ]
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"file upload queued\",\n    \"file_name\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890.png\",\n    \"type\": \"image\"\n}"
+            },
+            {
+              "name": "400 - Invalid File Type",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": [
+                        "malware.exe"
+                      ]
+                    },
+                    {
+                      "key": "type",
+                      "value": "image",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/assets/1/upload",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "1",
+                    "upload"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"allowed image formats: jpg, jpeg, png, gif, webp\"\n}"
+            },
+            {
+              "name": "400 - File Too Large",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": [
+                        "large-file.png"
+                      ]
+                    },
+                    {
+                      "key": "type",
+                      "value": "image",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/assets/1/upload",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "1",
+                    "upload"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"file size exceeds 10MB limit\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Asset File URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/assets/1/file?type=image",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "assets",
+                "1",
+                "file"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "image",
+                  "description": "Tipe file: 'image' atau 'document' (default: image)"
+                }
+              ]
+            },
+            "description": "Mendapatkan presigned URL untuk mengakses file aset dari MinIO.\n\nURL berlaku selama 15 menit.\n\n**Query Parameter:**\n- `type`: `image` atau `document` (default: image)"
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/assets/1/file?type=image",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "1",
+                    "file"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "image"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"url\": \"http://localhost:9000/assets/1/images/a1b2c3d4.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&...\"\n}"
+            },
+            {
+              "name": "404 - File Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/assets/999/file?type=image",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "assets",
+                    "999",
+                    "file"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "image"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"file not found\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "CRUD endpoint untuk manajemen aset, termasuk statistik dan upload file."
+    },
+    {
+      "name": "Loans",
+      "item": [
+        {
+          "name": "Get All Loans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loans?page=1&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "loans"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Nomor halaman (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah data per halaman (default: 10)"
+                }
+              ]
+            },
+            "description": "Mendapatkan semua data peminjaman aset dengan pagination."
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/loans?page=1&limit=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "loans"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"asset_id\": 1,\n            \"asset\": {\n                \"id\": 1,\n                \"name\": \"Laptop Dell XPS 15\",\n                \"code\": \"AST-001\",\n                \"category_id\": 1,\n                \"category\": {\n                    \"id\": 1,\n                    \"name\": \"Elektronik\",\n                    \"description\": \"\",\n                    \"created_at\": \"2024-01-01T00:00:00Z\",\n                    \"updated_at\": \"2024-01-01T00:00:00Z\"\n                },\n                \"location_id\": 1,\n                \"location\": {\n                    \"id\": 0,\n                    \"name\": \"\",\n                    \"address\": \"\",\n                    \"created_at\": \"0001-01-01T00:00:00Z\",\n                    \"updated_at\": \"0001-01-01T00:00:00Z\"\n                },\n                \"status\": \"in_use\",\n                \"condition\": \"good\",\n                \"purchase_date\": \"2024-01-15\",\n                \"purchase_cost\": 25000000,\n                \"description\": \"\",\n                \"image_url\": \"\",\n                \"document_url\": \"\",\n                \"created_at\": \"2024-01-01T00:00:00Z\",\n                \"updated_at\": \"2024-01-01T00:00:00Z\"\n            },\n            \"borrower\": \"Budi Santoso\",\n            \"borrow_date\": \"2024-02-01T00:00:00Z\",\n            \"return_date\": null,\n            \"notes\": \"Dipinjam untuk project client\",\n            \"status\": \"borrowed\",\n            \"created_at\": \"2024-02-01T00:00:00Z\",\n            \"updated_at\": \"2024-02-01T00:00:00Z\"\n        }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"asset_id\": 1,\n    \"borrower\": \"Budi Santoso\",\n    \"borrow_date\": \"2024-02-01\",\n    \"notes\": \"Dipinjam untuk project client\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/loans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "loans"
+              ]
+            },
+            "description": "Membuat peminjaman aset baru.\n\nAset harus berstatus `available`. Setelah peminjaman dibuat, status aset otomatis berubah menjadi `in_use`.\n\n**Validasi:**\n- `asset_id`: wajib, aset harus ada dan available\n- `borrower`: wajib, minimal 3 karakter\n- `borrow_date`: wajib, format YYYY-MM-DD\n- `notes`: opsional"
+          },
+          "response": [
+            {
+              "name": "201 - Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"asset_id\": 1,\n    \"borrower\": \"Budi Santoso\",\n    \"borrow_date\": \"2024-02-01\",\n    \"notes\": \"Dipinjam untuk project client\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/loans",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "loans"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"asset_id\": 1,\n    \"asset\": {\n        \"id\": 1,\n        \"name\": \"Laptop Dell XPS 15\",\n        \"code\": \"AST-001\",\n        \"category_id\": 1,\n        \"category\": {\n            \"id\": 0,\n            \"name\": \"\",\n            \"description\": \"\",\n            \"created_at\": \"0001-01-01T00:00:00Z\",\n            \"updated_at\": \"0001-01-01T00:00:00Z\"\n        },\n        \"location_id\": 1,\n        \"location\": {\n            \"id\": 0,\n            \"name\": \"\",\n            \"address\": \"\",\n            \"created_at\": \"0001-01-01T00:00:00Z\",\n            \"updated_at\": \"0001-01-01T00:00:00Z\"\n        },\n        \"status\": \"in_use\",\n        \"condition\": \"good\",\n        \"purchase_date\": \"2024-01-15\",\n        \"purchase_cost\": 25000000,\n        \"description\": \"\",\n        \"image_url\": \"\",\n        \"document_url\": \"\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    },\n    \"borrower\": \"Budi Santoso\",\n    \"borrow_date\": \"2024-02-01T00:00:00Z\",\n    \"return_date\": null,\n    \"notes\": \"Dipinjam untuk project client\",\n    \"status\": \"borrowed\",\n    \"created_at\": \"2024-02-01T00:00:00Z\",\n    \"updated_at\": \"2024-02-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "400 - Asset Not Available",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"asset_id\": 1,\n    \"borrower\": \"Someone\",\n    \"borrow_date\": \"2024-02-01\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/loans",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "loans"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"asset is not available for loan\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Return Loan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"return_date\": \"2024-03-01\",\n    \"notes\": \"Dikembalikan dalam kondisi baik\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/loans/1/return",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "loans",
+                "1",
+                "return"
+              ]
+            },
+            "description": "Mengembalikan aset yang dipinjam.\n\nStatus loan berubah menjadi `returned` dan status aset kembali menjadi `available`.\n\n**Validasi:**\n- `return_date`: wajib, format YYYY-MM-DD\n- `notes`: opsional"
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"return_date\": \"2024-03-01\",\n    \"notes\": \"Dikembalikan dalam kondisi baik\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/loans/1/return",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "loans",
+                    "1",
+                    "return"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"asset_id\": 1,\n    \"asset\": {\n        \"id\": 1,\n        \"name\": \"Laptop Dell XPS 15\",\n        \"code\": \"AST-001\",\n        \"category_id\": 1,\n        \"category\": {\n            \"id\": 1,\n            \"name\": \"Elektronik\",\n            \"description\": \"\",\n            \"created_at\": \"2024-01-01T00:00:00Z\",\n            \"updated_at\": \"2024-01-01T00:00:00Z\"\n        },\n        \"location_id\": 1,\n        \"location\": {\n            \"id\": 0,\n            \"name\": \"\",\n            \"address\": \"\",\n            \"created_at\": \"0001-01-01T00:00:00Z\",\n            \"updated_at\": \"0001-01-01T00:00:00Z\"\n        },\n        \"status\": \"available\",\n        \"condition\": \"good\",\n        \"purchase_date\": \"2024-01-15\",\n        \"purchase_cost\": 25000000,\n        \"description\": \"\",\n        \"image_url\": \"\",\n        \"document_url\": \"\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n    },\n    \"borrower\": \"Budi Santoso\",\n    \"borrow_date\": \"2024-02-01T00:00:00Z\",\n    \"return_date\": \"2024-03-01T00:00:00Z\",\n    \"notes\": \"Dikembalikan dalam kondisi baik\",\n    \"status\": \"returned\",\n    \"created_at\": \"2024-02-01T00:00:00Z\",\n    \"updated_at\": \"2024-03-01T00:00:00Z\"\n}"
+            },
+            {
+              "name": "400 - Already Returned",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"return_date\": \"2024-03-01\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/loans/1/return",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "loans",
+                    "1",
+                    "return"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"error\": \"loan already returned\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Endpoint untuk manajemen peminjaman aset."
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
