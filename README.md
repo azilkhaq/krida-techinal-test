@@ -61,7 +61,7 @@ frontend/
 ```bash
 # Clone repository
 git clone <repository-url>
-cd asset-management
+cd krida-techinal-test
 
 # Jalankan semua service
 docker-compose up --build
@@ -131,7 +131,7 @@ Aplikasi akan tersedia di:
 
 ## Dokumentasi API
 
-Import file `Asset_Management_API.postman_collection.json` ke Postman untuk dokumentasi lengkap dengan contoh request/response.
+Import file `My Assets.postman_collection.json` ke Postman untuk dokumentasi lengkap dengan contoh request/response.
 
 ## Fitur
 
